@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery SLA dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#3d5964,#a5c0ca);--line:light-dark(#b3d3de,#1f4454);--a:light-dark(#e0156a,#ff4d92);--b:light-dark(#2f7f9f,#4f9fc0);--panel:light-dark(#fff,#0c3140)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:32px 16px 48px}
+h1,h2,.k b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.1}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:30ch;margin:0 0 12px}h2{font-size:22px;margin:0 0 4px}
+p{margin:0 0 16px;max-width:68ch;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
+select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:0 12px}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin-bottom:36px}
+.k b{display:block;font-size:clamp(26px,3vw,34px);white-space:nowrap}.k span{font-size:14px;color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin-bottom:12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+#months{display:flex;gap:3px;height:300px;align-items:flex-end;border-bottom:1px solid var(--soft)}
+#months div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;position:relative}
+#months u{display:block;border-radius:3px 3px 0 0}#months em{font-style:normal;font-size:13px;text-align:center}
+#axis{display:flex;gap:3px;font-size:13px;color:var(--soft)}#axis span{flex:1;text-align:center;white-space:nowrap;overflow:visible}
+#tip{min-height:48px;font-size:14px;margin:10px 0 36px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px}
+.r{display:grid;grid-template-columns:44px 1fr 112px;gap:10px;align-items:center;width:100%;min-height:30px;font:inherit;font-size:14px;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.r[aria-pressed=true]{font-weight:600}.r i{display:block;height:16px;background:var(--b);border-radius:0 4px 4px 0;min-width:2px}.r[aria-pressed=true] i{background:var(--a)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+footer{margin-top:36px;font-size:14px;color:var(--soft);max-width:80ch}
+@media(max-width:600px){#months{height:220px}#months em{display:none}}
+</style></head><body><main>
+<h1>One in 15 orders arrived late, and most were held up in transit</h1>
+<p>Olist marketplace, Brazil, orders placed January 2017 to August 2018. Late means delivered after the date promised to the customer.</p>
+<div class="bar"><label for="state">Customer state</label><select id="state"></select></div>
+<section class="k" id="kpi" aria-live="polite"></section>
+<h2>Late orders by purchase month</h2><p>Share of delivered orders, split by where the delay began.</p>
+<div class="key"><span><i style="background:var(--a)"></i>Late in transit</span><span><i style="background:var(--b)"></i>Seller handed over late</span></div>
+<div id="months"></div><div id="axis"></div><div id="tip"></div>
+<div class="two">
+<section><h2>Late rate by state</h2><p>States with 300 or more delivered orders. Select one to filter the page.</p><div id="states"></div></section>
+<section><h2>Monthly figures</h2><p>Same filter as above.</p><div class="scroll"><table><thead><tr><th>Month</th><th>Sales, R$</th><th>Delivered</th><th>Late</th><th>Late rate</th></tr></thead><tbody id="table"></tbody></table></div></section>
+</div>
+<footer>Source: public dataset released by Olist. Sales are item prices, excluding freight. One late order has no carrier handover time and is counted under transit.</footer>
+</main>
+<script>{
+// month, state, orders, sales, delivered, late, late_seller, ontime_score, ontime_reviews, late_score, late_reviews
+const rows=/*ROWS*/[];
+const $=id=>document.getElementById(id),n=x=>x.toLocaleString('en-US'),pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'–',avg=(a,b)=>b?(a/b).toFixed(2):'–';
+const sum=rs=>rs.reduce((t,r)=>t.map((v,i)=>v+r[i+2]),Array(9).fill(0));
+const months=[...new Set(rows.map(r=>r[0]))],name=m=>new Date(m+'-02').toLocaleDateString('en',{month:'short',year:'2-digit'});
+const states=[...new Set(rows.map(r=>r[1]))].sort().map(s=>[s,sum(rows.filter(r=>r[1]===s))]);
+$('state').innerHTML='<option value="">All states</option>'+states.map(([s])=>`<option>${s}</option>`).join('');
+const rank=states.filter(([,t])=>t[2]>=300).sort((a,b)=>b[1][3]/b[1][2]-a[1][3]/a[1][2]),top=rank[0][1][3]/rank[0][1][2];
+function draw(){
+  const s=$('state').value,rs=rows.filter(r=>!s||r[1]===s),t=sum(rs),by=months.map(m=>sum(rs.filter(r=>r[0]===m)));
+  $('kpi').innerHTML=[['R$ '+(t[1]/1e6).toFixed(2)+'M','sales'],[n(t[2]),'delivered orders'],[pc(t[3],t[2]),'late ('+n(t[3])+' orders)'],[avg(t[5],t[6]),'review when on time'],[avg(t[7],t[8]),'review when late']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  const max=Math.max(...by.map(b=>b[2]?b[3]/b[2]:0),.01);
+  $('months').innerHTML=by.map((b,i)=>{const h=x=>b[2]?88*x/b[2]/max:0,r=b[2]?b[3]/b[2]:0;return`<div data-i="${i}" tabindex="0" role="img" aria-label="${name(months[i])}: ${pc(b[3],b[2])} late">${r>=max*.6?`<em>${(100*r).toFixed(0)}%</em>`:''}<u style="height:${h(b[3]-b[4])}%;background:var(--a)"></u><u style="height:${h(b[4])}%;background:var(--b);border-radius:0"></u></div>`}).join('');
+  $('axis').innerHTML=months.map((m,i)=>`<span>${i%4?'':name(m)}</span>`).join('');
+  const tip=i=>{const b=by[i];$('tip').textContent=`${name(months[i])}: ${n(b[3])} late of ${n(b[2])} delivered (${pc(b[3],b[2])}). ${n(b[3]-b[4])} in transit, ${n(b[4])} from late seller handover.`};
+  tip(by.reduce((p,b,i)=>b[3]/(b[2]||1)>by[p][3]/(by[p][2]||1)?i:p,0));
+  for(const d of $('months').children)for(const e of['pointerenter','focus','click'])d.addEventListener(e,()=>tip(+d.dataset.i));
+  $('states').innerHTML=rank.map(([k,v])=>`<button class="r" data-s="${k}" aria-pressed="${k===s}"><span>${k}</span><i style="width:${100*v[3]/v[2]/top}%"></i><span>${pc(v[3],v[2])} of ${n(v[2])}</span></button>`).join('');
+  $('table').innerHTML=by.map((b,i)=>`<tr><td>${name(months[i])}</td><td>${n(b[1])}</td><td>${n(b[2])}</td><td>${n(b[3])}</td><td>${pc(b[3],b[2])}</td></tr>`).join('');
+}
+$('state').addEventListener('change',draw);
+$('states').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.s;if(k){$('state').value=$('state').value===k?'':k;draw();$('states').querySelector(`[data-s="${k}"]`).focus({preventScroll:true})}});
+draw();
+}</script></body></html>
