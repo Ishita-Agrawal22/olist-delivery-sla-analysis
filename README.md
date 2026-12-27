@@ -1,5 +1,7 @@
 # Delivery SLA analysis: why orders arrive late, and what it does to reviews
 
+**[Open the live dashboard](https://ishita-agrawal22.github.io/olist-delivery-sla-analysis/output/dashboard.html)**
+
 An end-to-end analysis of about 99,000 orders from Olist, a Brazilian online marketplace, using PostgreSQL, Python and Excel. This is a personal portfolio project on a public dataset. It is not client or employer work.
 
 **The question:** which late deliveries should an operations team fix first?
@@ -30,7 +32,7 @@ Orders placed January 2017 to August 2018. Late means delivered after the date p
 
 ## Outputs
 
-- [`output/dashboard.html`](output/dashboard.html): interactive dashboard with a state filter. Download it and open it in a browser.
+- [`output/dashboard.html`](output/dashboard.html): interactive dashboard with a state filter ([open it live](https://ishita-agrawal22.github.io/olist-delivery-sla-analysis/output/dashboard.html)).
 - [`output/delivery_sla_mis_report.xlsx`](output/delivery_sla_mis_report.xlsx): Excel MIS report with a formula-driven summary, monthly, state and seller sheets, and the data quality log.
 
 ## How it works
