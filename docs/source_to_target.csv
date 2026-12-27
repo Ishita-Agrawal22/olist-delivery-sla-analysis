@@ -1,0 +1,43 @@
+target_table,target_column,source,rule
+dim_customer,customer_id,raw.customers.customer_id,Copied. Primary key
+dim_customer,customer_unique_id,raw.customers.customer_unique_id,Copied
+dim_customer,customer_city,raw.customers.customer_city,First letters capitalised
+dim_customer,customer_state,raw.customers.customer_state,Copied
+dim_date,date_key,generated,"One row per day, 2017-01-01 to 2018-08-31. Primary key"
+dim_date,year,generated,Year of date_key
+dim_date,quarter,generated,"Quarter of date_key, 1 to 4"
+dim_date,month_no,generated,"Month of date_key, 1 to 12"
+dim_date,month_label,generated,Such as Jan 2018
+dim_date,month_start,generated,First day of the month
+dim_date,weekday_no,generated,"1 = Monday, 7 = Sunday"
+dim_product,product_id,raw.products.product_id,Copied. Primary key
+dim_product,category,raw.category_translation.product_category_name_english; raw.products.product_category_name,"English name, else the Portuguese name, else 'unknown'. Underscores become spaces"
+dim_product,product_weight_g,raw.products.product_weight_g,Copied
+dim_seller,seller_id,raw.sellers.seller_id,Copied. Primary key
+dim_seller,seller_city,raw.sellers.seller_city,First letters capitalised
+dim_seller,seller_state,raw.sellers.seller_state,Copied
+fact_order_items,order_id,raw.order_items.order_id,Copied. Only orders kept in fact_orders
+fact_order_items,order_item_id,raw.order_items.order_item_id,Copied. Primary key together with order_id
+fact_order_items,product_id,raw.order_items.product_id,Copied
+fact_order_items,seller_id,raw.order_items.seller_id,Copied
+fact_order_items,price,raw.order_items.price,Copied
+fact_order_items,freight_value,raw.order_items.freight_value,Copied
+fact_orders,order_id,raw.orders.order_id,Copied. Primary key. Only orders purchased January 2017 to August 2018
+fact_orders,customer_id,raw.orders.customer_id,Copied
+fact_orders,order_status,raw.orders.order_status,Copied
+fact_orders,purchase_date,raw.orders.order_purchase_timestamp,Date part
+fact_orders,promised_date,raw.orders.order_estimated_delivery_date,Date part
+fact_orders,delivered_date,raw.orders.order_delivered_customer_date,Date part
+fact_orders,item_count,raw.order_items.order_item_id,Lines per order. 0 if the order has none
+fact_orders,seller_count,raw.order_items.seller_id,Different sellers per order. 0 if the order has no lines
+fact_orders,sales_value,raw.order_items.price,Sum per order. 0 if the order has no lines
+fact_orders,freight_value,raw.order_items.freight_value,Sum per order. 0 if the order has no lines
+fact_orders,review_score,raw.order_reviews.review_score,Score of the latest answered review. Empty if there is none
+fact_orders,is_sla_order,raw.orders.order_status; raw.orders.order_delivered_customer_date,True if delivered and the delivery date is filled
+fact_orders,is_late,delivered_date; promised_date,True if delivered after the promised day. SLA orders only
+fact_orders,days_late,delivered_date; promised_date,"Days after the promised day, never below 0. SLA orders only"
+fact_orders,delivery_days,delivered_date; purchase_date,Days from purchase to delivery. SLA orders only
+fact_orders,promised_days,promised_date; purchase_date,Days from purchase to the promised day. SLA orders only
+fact_orders,late_reason,raw.orders.order_delivered_carrier_date; raw.order_items.shipping_limit_date,"'Seller handed over late' if the carrier got it after the latest shipping limit, 'Unknown' if either date is missing, else 'Late in transit'. Late orders only"
+fact_orders,handling_days,raw.orders.order_purchase_timestamp; raw.orders.order_delivered_carrier_date,"Days from purchase to carrier pickup. Only where approval, pickup and delivery are in order"
+fact_orders,transit_days,raw.orders.order_delivered_carrier_date; raw.orders.order_delivered_customer_date,"Days from carrier pickup to delivery. Only where approval, pickup and delivery are in order"

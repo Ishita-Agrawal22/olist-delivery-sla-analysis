@@ -1,0 +1,50 @@
+table_name,column_name,data_type,row_count,null_count,null_pct,distinct_count,min_value,max_value
+category_translation,product_category_name,text,71,0,0.00,71,agro_industria_e_comercio,utilidades_domesticas
+category_translation,product_category_name_english,text,71,0,0.00,71,agro_industry_and_commerce,watches_gifts
+customers,customer_id,text,99441,0,0.00,99441,00012a2ce6f8dcda20d059ce98491703,ffffe8b65bbe3087b653a978c870db99
+customers,customer_unique_id,text,99441,0,0.00,96096,0000366f3b9a7992bf8c76cfdf3221e2,ffffd2657e2aad2907e67c3e9daecbeb
+customers,customer_zip_code_prefix,text,99441,0,0.00,14995,1003,99990
+customers,customer_city,text,99441,0,0.00,4119,abadia dos dourados,zortea
+customers,customer_state,text,99441,0,0.00,27,AC,TO
+order_items,order_id,text,112650,0,0.00,98666,00010242fe8c5a6d1ba2dd792cb16214,fffe41c64501cc87c801fd61db3f6244
+order_items,order_item_id,integer,112650,0,0.00,21,1,21
+order_items,product_id,text,112650,0,0.00,32951,00066f42aeeb9f3007548bb9d3f33c38,fffe9eeff12fcbd74a2f2b007dde0c58
+order_items,seller_id,text,112650,0,0.00,3095,0015a82c2db000af6aaaf3ae2ecb0532,ffff564a4f9085cd26170f4732393726
+order_items,shipping_limit_date,timestamp without time zone,112650,0,0.00,93318,2016-09-19 00:15:34,2020-04-09 22:35:08
+order_items,price,numeric,112650,0,0.00,5968,0.85,6735.00
+order_items,freight_value,numeric,112650,0,0.00,7010,0.00,409.68
+order_payments,order_id,text,103886,0,0.00,99440,00010242fe8c5a6d1ba2dd792cb16214,fffe41c64501cc87c801fd61db3f6244
+order_payments,payment_sequential,integer,103886,0,0.00,29,1,29
+order_payments,payment_type,text,103886,0,0.00,5,boleto,voucher
+order_payments,payment_installments,integer,103886,0,0.00,24,0,24
+order_payments,payment_value,numeric,103886,0,0.00,29077,0.00,13664.08
+order_reviews,review_id,text,99224,0,0.00,98410,0001239bc1de2e33cb583967c2ca4c67,fffefe7a48d22f7b32046421062219d1
+order_reviews,order_id,text,99224,0,0.00,98673,00010242fe8c5a6d1ba2dd792cb16214,fffe41c64501cc87c801fd61db3f6244
+order_reviews,review_score,integer,99224,0,0.00,5,1,5
+order_reviews,review_comment_title,text,99224,87656,88.34,4527, ,🔟 
+order_reviews,review_comment_message,text,99224,58247,58.70,36159,"
+","😡😡😡😡😡👎👎👎👎👎
+Empresa sem compromisso com "
+order_reviews,review_creation_date,timestamp without time zone,99224,0,0.00,636,2016-10-02 00:00:00,2018-08-31 00:00:00
+order_reviews,review_answer_timestamp,timestamp without time zone,99224,0,0.00,98248,2016-10-07 18:32:28,2018-10-29 12:27:35
+orders,order_id,text,99441,0,0.00,99441,00010242fe8c5a6d1ba2dd792cb16214,fffe41c64501cc87c801fd61db3f6244
+orders,customer_id,text,99441,0,0.00,99441,00012a2ce6f8dcda20d059ce98491703,ffffe8b65bbe3087b653a978c870db99
+orders,order_status,text,99441,0,0.00,8,approved,unavailable
+orders,order_purchase_timestamp,timestamp without time zone,99441,0,0.00,98875,2016-09-04 21:15:19,2018-10-17 17:30:18
+orders,order_approved_at,timestamp without time zone,99441,160,0.16,90733,2016-09-15 12:16:38,2018-09-03 17:40:06
+orders,order_delivered_carrier_date,timestamp without time zone,99441,1783,1.79,81018,2016-10-08 10:34:01,2018-09-11 19:48:28
+orders,order_delivered_customer_date,timestamp without time zone,99441,2965,2.98,95664,2016-10-11 13:46:32,2018-10-17 13:22:46
+orders,order_estimated_delivery_date,timestamp without time zone,99441,0,0.00,459,2016-09-30 00:00:00,2018-11-12 00:00:00
+products,product_id,text,32951,0,0.00,32951,00066f42aeeb9f3007548bb9d3f33c38,fffe9eeff12fcbd74a2f2b007dde0c58
+products,product_category_name,text,32951,610,1.85,73,agro_industria_e_comercio,utilidades_domesticas
+products,product_name_lenght,integer,32951,610,1.85,66,5,76
+products,product_description_lenght,integer,32951,610,1.85,2960,4,3992
+products,product_photos_qty,integer,32951,610,1.85,19,1,20
+products,product_weight_g,integer,32951,2,0.01,2204,0,40425
+products,product_length_cm,integer,32951,2,0.01,99,7,105
+products,product_height_cm,integer,32951,2,0.01,102,2,105
+products,product_width_cm,integer,32951,2,0.01,95,6,118
+sellers,seller_id,text,3095,0,0.00,3095,0015a82c2db000af6aaaf3ae2ecb0532,ffff564a4f9085cd26170f4732393726
+sellers,seller_zip_code_prefix,text,3095,0,0.00,2246,1001,9981
+sellers,seller_city,text,3095,0,0.00,611,4482255,xaxim
+sellers,seller_state,text,3095,0,0.00,23,AC,SP

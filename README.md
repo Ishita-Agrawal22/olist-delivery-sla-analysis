@@ -33,6 +33,7 @@ Orders placed January 2017 to August 2018. Late means delivered after the date p
 ## Outputs
 
 - [`output/dashboard.html`](output/dashboard.html): interactive dashboard with a state filter ([open it live](https://ishita-agrawal22.github.io/olist-delivery-sla-analysis/output/dashboard.html)).
+- [`output/data_profile.csv`](output/data_profile.csv): fill rate, distinct values and range of every source column.
 - [`output/delivery_sla_mis_report.xlsx`](output/delivery_sla_mis_report.xlsx): Excel MIS report with a formula-driven summary, monthly, state and seller sheets, and the data quality log.
 
 ## How it works
@@ -43,9 +44,12 @@ Orders placed January 2017 to August 2018. Late means delivered after the date p
 | `sql/03_quality_checks.sql` | 13 checks: duplicates, nulls, referential integrity, date logic and payment reconciliation |
 | `sql/04_model.sql` | Star schema: orders and order items, with customer, seller, product and date dimensions |
 | `sql/05_report_views.sql` | Report views, using CTEs and window functions |
+| `sql/06_profile.sql` | Profiles every source column and writes `output/data_profile.csv` |
+| `sql/07_mapping_check.sql` | Compares the model with [`docs/source_to_target.csv`](docs/source_to_target.csv), then checks that no rows or money were lost between source and model |
+| `sql/08_row_level_security.sql` | Limits regional users to their own states, and tests it for two example roles |
 | `report.py` | Checks that all report totals agree, then writes the Excel report, charts and dashboard |
 
-To run it you need PostgreSQL and Python 3:
+To run it you need PostgreSQL 15 or later and Python 3. Your database user must be able to create roles.
 
 ```bash
 pip install -r requirements.txt
@@ -53,7 +57,15 @@ createdb olist
 ./run.sh
 ```
 
-`run.sh` downloads the data and rebuilds the `raw` and `mart` schemas in the `olist` database.
+`run.sh` downloads the data and rebuilds the `raw` and `mart` schemas in the `olist` database. It also creates two roles that cannot log in, `olist_rj_analyst` and `olist_south_manager`.
+
+Two more SQL files run on their own:
+
+- **SLA report for any period and state.** Dates and state are parameters, so the SQL never changes:
+  ```bash
+  psql -d olist -v date_from=2018-01-01 -v date_to=2018-03-31 -v state=RJ -f sql/report_by_period.sql
+  ```
+- **Query tuning.** `sql/query_tuning.sql` times two slow queries before and after a fix. One went from 5.6 seconds to 0.02. See [`docs/query_tuning.md`](docs/query_tuning.md).
 
 ## KPI definitions
 
@@ -69,6 +81,7 @@ createdb olist
 - The data has no carrier names, so delays cannot be traced to a specific carrier.
 - "Late in transit" does not prove the carrier was at fault. The promised date may have been too short for the route.
 - The data covers 2017 and 2018 only.
+- For a restricted user, the shares in the report views are shares of the rows they can see, not of the whole company.
 
 ## Data
 
