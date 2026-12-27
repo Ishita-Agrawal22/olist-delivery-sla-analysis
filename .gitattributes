@@ -1,0 +1,3 @@
+output/dashboard.html linguist-generated
+dashboard_template.html linguist-detectable=false
+*.sql linguist-detectable
